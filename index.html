@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="https://th.bing.com/th/id/R.6fe7b48164f1fae8d9e14e85ec1f1346?rik=YQyXGrH3cXb9eg&pid=ImgRaw&r=0" type="image/x-icon">
+    <title>BiblioTech - Sistema de Biblioteca</title>
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-overlay"></div>
+        <div class="login-container">
+            <div class="login-card">
+                <div class="login-header">
+                    <img src="https://mgx-backend-cdn.metadl.com/generate/images/975041/2026-02-17/1198fe6c-df6f-48f2-aa5b-41a073b8d514.png" alt="BiblioTech Logo" class="login-logo">
+                    <h1>BiblioTech</h1>
+                    <p>Sistema de Gestão de Biblioteca</p>
+                </div>
+                <form id="login-form" class="login-form">
+                    <div class="form-group">
+                        <label for="login-user"><i class="fas fa-user"></i> Usuário</label>
+                        <input type="text" id="login-user" placeholder="Digite seu usuário" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-pass"><i class="fas fa-lock"></i> Senha</label>
+                        <input type="password" id="login-pass" placeholder="Digite sua senha" required>
+                    </div>
+                    <div id="login-error" class="login-error" style="display:none;">
+                        <i class="fas fa-exclamation-circle"></i> <span></span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">
+                        <i class="fas fa-sign-in-alt"></i> Entrar
+                    </button>
+                    <p class="login-hint">Usuário: <strong>admin</strong> | Senha: <strong>admin123</strong></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="app" class="app" style="display:none;">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="https://mgx-backend-cdn.metadl.com/generate/images/975041/2026-02-17/1198fe6c-df6f-48f2-aa5b-41a073b8d514.png" alt="Logo" class="sidebar-logo">
+                <h2>BiblioTech</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-page="books">
+                    <i class="fas fa-book"></i>
+                    <span>Livros</span>
+                </a>
+                <a href="#" class="nav-item" data-page="loans">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Empréstimos</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div class="user-details">
+                        <span class="user-name">Administrador</span>
+                        <span class="user-role">Admin</span>
+                    </div>
+                </div>
+                <button id="btn-logout" class="btn-logout" title="Sair">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sair</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- TOP BAR -->
+            <header class="topbar">
+                <button id="btn-toggle-sidebar" class="btn-toggle-sidebar">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h2 id="page-title">Dashboard</h2>
+                <div class="topbar-right">
+                    <span class="current-date" id="current-date"></span>
+                </div>
+            </header>
+
+            <!-- DASHBOARD PAGE -->
+            <section id="page-dashboard" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card stat-books">
+                        <div class="stat-icon"><i class="fas fa-book"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-total-books">0</h3>
+                            <p>Total de Livros</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-available">
+                        <div class="stat-icon"><i class="fas fa-book-open"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-available-books">0</h3>
+                            <p>Livros Disponíveis</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-loans">
+                        <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-active-loans">0</h3>
+                            <p>Empréstimos Ativos</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-overdue">
+                        <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                        <div class="stat-info">
+                            <h3 id="stat-overdue">0</h3>
+                            <p>Devoluções Pendentes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card quick-actions">
+                        <div class="card-header">
+                            <h3><i class="fas fa-bolt"></i> Ações Rápidas</h3>
+                        </div>
+                        <div class="card-body actions-grid">
+                            <button class="action-btn" id="quick-add-book">
+                                <i class="fas fa-plus-circle"></i>
+                                <span>Cadastrar Livro</span>
+                            </button>
+                            <button class="action-btn" id="quick-add-loan">
+                                <i class="fas fa-hand-holding"></i>
+                                <span>Novo Empréstimo</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card recent-loans">
+                        <div class="card-header">
+                            <h3><i class="fas fa-clock"></i> Empréstimos Recentes</h3>
+                        </div>
+                        <div class="card-body">
+                            <div id="recent-loans-list" class="recent-list">
+                                <div class="empty-state-small">
+                                    <i class="fas fa-inbox"></i>
+                                    <p>Nenhum empréstimo registrado</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card dashboard-banner">
+                    <img src="https://mgx-backend-cdn.metadl.com/generate/images/975041/2026-02-17/db2a8b7a-8853-44bd-8d22-faf3e8374c59.png" alt="Biblioteca" class="banner-img">
+                    <div class="banner-overlay">
+                        <h3>Bem-vindo ao BiblioTech</h3>
+                        <p>Gerencie sua biblioteca de forma simples e eficiente</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BOOKS PAGE -->
+            <section id="page-books" class="page">
+                <div class="page-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-books" placeholder="Buscar por título ou autor...">
+                    </div>
+                    <button class="btn btn-primary" id="btn-open-add-book">
+                        <i class="fas fa-plus"></i> Cadastrar Livro
+                    </button>
+                </div>
+
+                <!-- ADD/EDIT BOOK FORM -->
+                <div id="book-form-container" class="card form-card" style="display:none;">
+                    <div class="card-header">
+                        <h3 id="book-form-title"><i class="fas fa-plus-circle"></i> Cadastrar Novo Livro</h3>
+                        <button class="btn-close" id="btn-close-book-form"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="card-body">
+                        <form id="book-form" class="grid-form">
+                            <input type="hidden" id="book-edit-id">
+                            <div class="form-group">
+                                <label for="book-title">Título *</label>
+                                <input type="text" id="book-title" placeholder="Título do livro" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-author">Autor *</label>
+                                <input type="text" id="book-author" placeholder="Nome do autor" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-isbn">ISBN</label>
+                                <input type="text" id="book-isbn" placeholder="Ex: 978-3-16-148410-0">
+                            </div>
+                            <div class="form-group">
+                                <label for="book-category">Categoria</label>
+                                <select id="book-category">
+                                    <option value="Ficção">Ficção</option>
+                                    <option value="Não-Ficção">Não-Ficção</option>
+                                    <option value="Romance">Romance</option>
+                                    <option value="Aventura">Aventura</option>
+                                    <option value="Ciência">Ciência</option>
+                                    <option value="Tecnologia">Tecnologia</option>
+                                    <option value="História">História</option>
+                                    <option value="Infantil">Infantil</option>
+                                    <option value="Educação">Educação</option>
+                                    <option value="Outro">Outro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="book-quantity">Quantidade *</label>
+                                <input type="number" id="book-quantity" placeholder="1" min="1" value="1" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="btn-cancel-book">Cancelar</button>
+                                <button type="submit" class="btn btn-primary" id="btn-save-book">
+                                    <i class="fas fa-save"></i> Salvar Livro
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- BOOKS TABLE -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-list"></i> Livros Cadastrados</h3>
+                        <span class="badge" id="books-count">0 livros</span>
+                    </div>
+                    <div class="card-body table-responsive">
+                        <table class="data-table" id="books-table">
+                            <thead>
+                                <tr>
+                                    <th>Título</th>
+                                    <th>Autor</th>
+                                    <th>ISBN</th>
+                                    <th>Categoria</th>
+                                    <th>Qtd Total</th>
+                                    <th>Disponível</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="books-tbody">
+                            </tbody>
+                        </table>
+                        <div id="books-empty" class="empty-state">
+                            <img src="https://mgx-backend-cdn.metadl.com/generate/images/975041/2026-02-17/bb2771aa-ddc8-4501-9ad4-fe1bed6a3b9e.png" alt="Sem livros" class="empty-img">
+                            <h3>Nenhum livro cadastrado</h3>
+                            <p>Comece cadastrando seu primeiro livro!</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOANS PAGE -->
+            <section id="page-loans" class="page">
+                <div class="page-actions">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-loans" placeholder="Buscar por leitor ou livro...">
+                    </div>
+                    <button class="btn btn-primary" id="btn-open-add-loan">
+                        <i class="fas fa-plus"></i> Novo Empréstimo
+                    </button>
+                </div>
+
+                <!-- ADD LOAN FORM -->
+                <div id="loan-form-container" class="card form-card" style="display:none;">
+                    <div class="card-header">
+                        <h3><i class="fas fa-hand-holding"></i> Registrar Empréstimo</h3>
+                        <button class="btn-close" id="btn-close-loan-form"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="card-body">
+                        <form id="loan-form" class="grid-form">
+                            <div class="form-group">
+                                <label for="loan-book">Livro *</label>
+                                <select id="loan-book" required>
+                                    <option value="">Selecione um livro</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="loan-reader">Nome do Leitor *</label>
+                                <input type="text" id="loan-reader" placeholder="Nome completo do leitor" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loan-date">Data do Empréstimo *</label>
+                                <input type="date" id="loan-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="loan-return-date">Data de Devolução *</label>
+                                <input type="date" id="loan-return-date" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="btn-cancel-loan">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Registrar Empréstimo
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TABS -->
+                <div class="tabs">
+                    <button class="tab-btn active" data-tab="active-loans">
+                        <i class="fas fa-clock"></i> Empréstimos Ativos
+                    </button>
+                    <button class="tab-btn" data-tab="loan-history">
+                        <i class="fas fa-history"></i> Histórico
+                    </button>
+                </div>
+
+                <!-- ACTIVE LOANS -->
+                <div id="tab-active-loans" class="tab-content active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-exchange-alt"></i> Empréstimos Ativos</h3>
+                            <span class="badge" id="active-loans-count">0 empréstimos</span>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table" id="active-loans-table">
+                                <thead>
+                                    <tr>
+                                        <th>Livro</th>
+                                        <th>Leitor</th>
+                                        <th>Data Empréstimo</th>
+                                        <th>Data Devolução</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="active-loans-tbody">
+                                </tbody>
+                            </table>
+                            <div id="active-loans-empty" class="empty-state">
+                                <i class="fas fa-inbox fa-3x"></i>
+                                <h3>Nenhum empréstimo ativo</h3>
+                                <p>Registre um novo empréstimo para começar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LOAN HISTORY -->
+                <div id="tab-loan-history" class="tab-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-history"></i> Histórico de Empréstimos</h3>
+                            <span class="badge" id="history-count">0 devoluções</span>
+                        </div>
+                        <div class="card-body table-responsive">
+                            <table class="data-table" id="history-table">
+                                <thead>
+                                    <tr>
+                                        <th>Livro</th>
+                                        <th>Leitor</th>
+                                        <th>Data Empréstimo</th>
+                                        <th>Data Devolução</th>
+                                        <th>Devolvido em</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-tbody">
+                                </tbody>
+                            </table>
+                            <div id="history-empty" class="empty-state">
+                                <i class="fas fa-inbox fa-3x"></i>
+                                <h3>Nenhuma devolução registrada</h3>
+                                <p>O histórico aparecerá aqui após devoluções</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL CONFIRM -->
+    <div id="modal-confirm" class="modal" style="display:none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Confirmar</h3>
+            </div>
+            <div class="modal-body">
+                <p id="modal-message">Tem certeza?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="modal-cancel">Cancelar</button>
+                <button class="btn btn-danger" id="modal-confirm-btn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="./script.js"></script>
+        <footer class="footer">
+        <p>© 2026 - BiblioTech | Todos os direitos reservados</p>
+    </footer>
+</body>
+
+</html>
